@@ -8,11 +8,11 @@ COPY ["MeteorModApi/MeteorModApi.csproj", "MeteorModApi/"]
 RUN dotnet restore "MeteorModApi/MeteorModApi.csproj"
 COPY . .
 WORKDIR "/src/MeteorModApi"
-RUN dotnet publish "MeteorModApi.csproj" -c Release -o /app/publish --no-restore
+RUN dotnet publish "MeteorModApi.csproj" -c Release -o /app/publish --no-restore -p:UseAppHost=false
 
 FROM base AS final
-COPY --from=publish /app/publish .
-RUN mkdir -p /app/data && chown $APP_UID /app/data
+COPY --from=publish --chown=$APP_UID:$APP_UID /app/publish .
+RUN mkdir -p /app/data && chown $APP_UID:$APP_UID /app/data
 VOLUME /app/data
 USER $APP_UID
 ENTRYPOINT ["dotnet", "MeteorModApi.dll"]
